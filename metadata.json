@@ -1,0 +1,6 @@
+{
+  "name": "One Shot: Vector Recall",
+  "description": "A tactical 3D sandbox puzzle-shooter where you command a single kinetic bullet—steer it mid-flight, reverse its polarity back to your chamber, reload, and eliminate all targets across sculpted terrain levels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
