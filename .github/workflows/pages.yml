@@ -1,0 +1,54 @@
+name: Playtest and publish One Shot
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: one-shot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PAGES: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npm run check && npm run design
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Play exported game with mouse and touch
+        run: |
+          node tools/serve.mjs &
+          curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:3000/One-Shot/ -o /dev/null
+          SMOKE=1 npm run test:browser
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: out
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
+      - name: Check live site and 3D assets
+        run: |
+          curl --retry 6 --retry-all-errors -fsSL "${{ steps.deploy.outputs.page_url }}" -o /tmp/home
+          grep -q "One Shot" /tmp/home
+          curl --retry 6 --retry-all-errors -fsSL "https://pushyanth02.github.io/One-Shot/cast.glb" -o /dev/null
