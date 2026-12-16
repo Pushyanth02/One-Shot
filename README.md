@@ -29,3 +29,5 @@ PAGES=1 npm start
 In another terminal run `npm run test:browser`. The checks exercise mouse and touch controls at http://127.0.0.1:3000/One-Shot/ with Playwright. Set RECORD=1 for video, SMOKE=1 for the shorter release check, or URL to test another host. Set BROWSER to firefox or webkit after installing their Playwright binaries and libraries. Some Linux Firefox drivers require HEADED=1 under a virtual display for WebGL 2. Screenshots and recordings go in playtest/.
 
 GitHub Pages must use GitHub Actions as its source. The workflow tests changes, builds the static out directory with the project path, then deploys main through the github-pages environment. Root-hosted builds omit PAGES. The server is only for local verification.
+
+Run `node tests/worlds.mjs` against the local Pages export to capture all six worlds. This uses isolated browser profiles and exercises import with test gear.
