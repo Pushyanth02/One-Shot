@@ -102,7 +102,8 @@ export function layout(n: number, attempt = 0): Mission {
     rng = random(Math.imul(n, 7919) + attempt * 11213),
     dir = n < 7 || rng() > 0.5 ? 1 : -1;
   const available = first.filter((v) => n >= v).length;
-  const world = n <= 6 ? 0 : (n - 7) % available;
+  const world =
+    n <= 6 ? 0 : (available - 1 + n - first[available - 1]) % available;
   const spawn = { x: -5, y: 5 };
   const targets: Enemy[] = [],
     props: Prop[] = [];
@@ -189,7 +190,7 @@ export function layout(n: number, attempt = 0): Mission {
         const k = kinds[targets.length];
         const y =
           dir * (-5.8 + ((j + 0.5) * 10.8) / total + (rng() - 0.5) * 1.8);
-        add(k, x, y);
+        add(k, x + (rng() - 0.5) * 0.86, y);
         if (k === "Brick" || k === "King")
           targets[targets.length - 1].dir = -dir;
       }

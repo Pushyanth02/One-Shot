@@ -119,7 +119,7 @@ export class Game {
     this.gun = gun;
     this.ace = { ...level.spawn };
     this.ball = { ...this.ace };
-    this.aim = { ...level.targets[0] };
+    this.aim = level.targets.length ? { ...level.targets[0] } : { x: 0, y: -4 };
     this.charges = level.cap;
     this.remaining = level.targets.length;
     this.practice = practice;
@@ -143,6 +143,7 @@ export class Game {
   shoot() {
     if (distance(this.ball, this.aim) < 0.08) return;
     if (this.mode === "ready") {
+      this.lesson = false;
       this.shots++;
       this.travel = 0;
       this.chain = this.bank = this.lock = 0;
@@ -191,7 +192,11 @@ export class Game {
           (b) =>
             b.type !== "portal" &&
             !gateOpen(b, this.time) &&
-            overlaps(b, p, 0.44),
+            overlaps(b, p, 0.44) &&
+            !(
+              overlaps(b, this.ace, 0.44) &&
+              distance(b, p) > distance(b, this.ace)
+            ),
         ) &&
         !this.level.targets.some((e) => e.alive && distance(e, p) < 1.05)
       )
@@ -214,7 +219,7 @@ export class Game {
     if (this.mode === "reload") {
       if ((this.reload -= dt) <= 0) {
         this.mode = "ready";
-        this.emit("ready", this.ace);
+
         if (!this.remaining && !this.practice) {
           const n = this.level.n;
           if (
@@ -223,7 +228,16 @@ export class Game {
             (n === 4 && !this.bounces)
           ) {
             this.lesson = true;
-            this.level.targets = layout(n).targets;
+            // Keep the same objects watched by the renderer.
+            const lesson = layout(n);
+            lesson.targets.forEach((target, i) =>
+              Object.assign(this.level.targets[i], target),
+            );
+            this.ace = { ...lesson.spawn };
+            this.ball = { ...this.ace };
+            this.aim = { ...lesson.targets[0] };
+            this.immune.clear();
+            this.streak = 0;
             this.remaining = this.level.targets.length;
             this.guided = false;
           } else {
@@ -231,6 +245,7 @@ export class Game {
             this.emit("clear", this.ace);
           }
         }
+        if (this.mode === "ready") this.emit("ready", this.ace);
       }
     } else if (this.mode === "return") {
       const u = unit(this.ball, this.ace);

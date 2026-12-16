@@ -115,6 +115,13 @@ export function play(
     });
     return { e, obj, target, dark, shield, dots, route, link, mats };
   });
+  // Transient expanding rings mark impacts. A catch reverses the wave.
+  const waves = Array.from({ length: 6 }, () => ({
+    ring: disc(scene, 0xffffff, 1, 0.047, 0.1),
+    age: 1,
+    inward: false,
+  }));
+  let waveIndex = 0;
   const bitGeo = new T.OctahedronGeometry(0.075);
   const bits = Array.from({ length: 64 }, () => {
     const o = new T.Mesh(bitGeo, new T.MeshBasicMaterial());
@@ -168,10 +175,14 @@ export function play(
   function camera() {
     const mode = c.settings.camera;
     const follow = mode === 2 && g.mode === "flight";
-    const center = follow ? g.ball : { x: 0, y: 0 };
+    const victory =
+      finish > 0 && !c.settings.reduced ? Math.max(0, 1 - finish / 0.52) : 0;
+    const center = follow
+      ? g.ball
+      : { x: g.ace.x * victory * 0.3, y: g.ace.y * victory * 0.3 };
     const z = mode === 1 ? 0.001 : 16,
       x = mode === 1 ? 0 : 4;
-    const zoom = follow ? 0.6 : 1;
+    const zoom = follow ? 0.6 : 1 - victory * 0.23;
     const width = Math.max(14.65, (ratio < 1.1 ? 11.65 : 11.1) * ratio) * zoom;
     cam.left = -width;
     cam.right = width;
@@ -211,6 +222,14 @@ export function play(
     const { x, y } = g.aim;
     if (Math.abs(x) > 11 || Math.abs(y) > 7) return;
     const m = g.level;
+    if (
+      c.tool !== "Remove" &&
+      (distance(g.ace, g.aim) < 1.4 ||
+        [...m.props, ...m.targets].some((o) => distance(o, g.aim) < 1.5))
+    ) {
+      c.message("Choose a clear spot");
+      return;
+    }
     if (c.tool === "Remove") {
       const closest = [...m.targets, ...m.props].sort(
         (a, b) => distance(a, g.aim) - distance(b, g.aim),
@@ -305,6 +324,7 @@ export function play(
       c.message("Snap!");
     }
     if (s === "recall") sound.playReverse();
+    if (s === "turn") path.unshift(v(p.x, 1, p.y));
     if (s === "warp") path.length = 0;
     if (s === "clear") {
       finish = 0.43;
@@ -312,6 +332,15 @@ export function play(
     }
     if (s === "ready" && g.lesson) c.message("Try the lesson again");
     if (["fire", "hit", "bounce", "turn", "snap", "warp"].includes(s)) {
+      if (!c.settings.reduced) {
+        const effect = waves[waveIndex++ % waves.length];
+        effect.age = 0;
+        effect.inward = s === "snap";
+        effect.ring.position.set(p.x, s === "turn" ? 0.94 : 0.1, p.y);
+        effect.ring.material.color.setHex(
+          s === "turn" ? 0x45ffff : s === "hit" ? 0xff572e : colors[3][kit[3]],
+        );
+      }
       shake = c.settings.reduced ? 0 : c.settings.shake * 0.006;
       for (
         let i = 0;
@@ -339,6 +368,15 @@ export function play(
     const frozen = g.mode === "frozen",
       active = g.mode === "flight" || g.mode === "return" || frozen;
     const t = g.time;
+    for (const wave of waves) {
+      const r = wave.ring;
+      r.visible = wave.age < 1;
+      if (!r.visible) continue;
+      const k = wave.inward ? 1 - wave.age : wave.age;
+      r.scale.setScalar(0.15 + k * 1.6);
+      r.material.opacity = 1 - wave.age;
+      if (!frozen) wave.age += dt * 3.2;
+    }
     canvas.style.filter = frozen ? "saturate(.42) contrast(1.1)" : "";
     hero.position.set(g.ace.x, 0.025, g.ace.y);
     base.position.set(g.ace.x, 0.055, g.ace.y);
@@ -352,8 +390,8 @@ export function play(
         (side === "Left" ? 1 : -1) * Math.sin(walk) * 0.52;
     scarf.rotation.y = Math.sin(t * 4) * 0.29;
     scarf.rotation.x = 0.25 * Math.sin(t * 3.4);
-    arm.rotation.x = 1.57 - kick * 1.4;
-    hero.getObjectByName("AceOff")!.rotation.x = finish ? 2.4 : 0.3 + kick;
+    arm.rotation.x = -1.57 - kick * 1.4;
+    hero.getObjectByName("AceOff")!.rotation.x = finish ? -2.4 : -0.3 - kick;
     shake *= 0.72;
     kick = Math.max(0, kick - dt * 1.9);
     props.forEach((obj, i) => {

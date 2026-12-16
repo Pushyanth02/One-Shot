@@ -43,10 +43,10 @@ export function model(src: T.Group, name: string, kit: number[]) {
     const hand = node.getObjectByName("AceHand")!;
     const gun = model(src, guns[kit[0]][0], kit);
     gun.position.set(0, -0.61, 0.07);
-    gun.rotation.x = -Math.PI / 2;
+    gun.rotation.x = Math.PI / 2;
     hand.add(gun);
-    hand.rotation.x = Math.PI / 2;
-    node.getObjectByName("AceOff")!.rotation.x = 0.3;
+    hand.rotation.x = -Math.PI / 2;
+    node.getObjectByName("AceOff")!.rotation.x = -0.3;
   }
   return node;
 }
@@ -107,7 +107,7 @@ export function lockerScene(
     : model(src, hero ? "Ace" : guns[kit[0]][0], kit);
   if (hero) {
     obj.position.y = -1;
-    obj.getObjectByName("AceHand")!.rotation.x = 0.54;
+    obj.getObjectByName("AceHand")!.rotation.x = -0.54;
   } else if (!bullet) {
     obj.scale.setScalar(1.8);
     obj.position.z = -0.66;

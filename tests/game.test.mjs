@@ -207,3 +207,24 @@ test("progress, replay rewards, all cosmetics and save round trip", () => {
   reward(p, g);
   assert.deepEqual(p, q);
 });
+
+test("missing a Snap restores visible targets and allows retry", () => {
+  const g = new Game(mission(3)),
+    models = [...g.level.targets];
+  shot(g, 4, -2);
+  when(g, () => g.mode === "frozen");
+  g.recall();
+  when(g, () => g.mode === "ready");
+  assert.equal(g.remaining, 2);
+  assert.ok(models.every((e, i) => e === g.level.targets[i] && e.alive));
+  shot(g, 4, -2);
+  when(g, () => g.mode === "frozen");
+  shot(g, -5, 5);
+  when(g, () => g.mode === "clear");
+});
+test("empty playground has a finite first Sightline", () => {
+  const g = new Game({ ...mission(1), targets: [] }, 0, true);
+  assert.ok(
+    g.sight().every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)),
+  );
+});

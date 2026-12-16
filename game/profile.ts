@@ -60,8 +60,30 @@ export function parseSave(raw: string): Profile {
     !Object.keys(defaults.stats).every((k) => Number.isFinite(p.stats[k]))
   )
     throw Error("Invalid save");
+  if (
+    !p.settings ||
+    typeof p.settings !== "object" ||
+    Array.isArray(p.settings)
+  )
+    throw Error("Invalid settings");
   for (const [k, v] of Object.entries(defaults.settings))
     if (typeof p.settings[k] !== typeof v) p.settings[k] = v;
+  for (const [k, max] of Object.entries({
+    volume: 100,
+    effects: 100,
+    music: 100,
+    quality: 2,
+    camera: 2,
+    shake: 100,
+    sensitivity: 140,
+  })) {
+    if (
+      !num(p.settings[k]) ||
+      p.settings[k] > max ||
+      (k === "sensitivity" && p.settings[k] < 60)
+    )
+      p.settings[k] = defaults.settings[k as keyof Settings];
+  }
   return p;
 }
 export function load() {

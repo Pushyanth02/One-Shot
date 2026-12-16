@@ -78,19 +78,22 @@ function hint(g: Game, touch: boolean) {
   const act = touch ? "Drag to aim and release" : "Aim and click",
     bend = touch ? "Tap Time Bend" : "Press Space",
     recall = touch ? "tap Recall" : "press R";
+  if (g.practice && g.mode === "ready")
+    return "Choose a tool to place objects. Select Play to shoot.";
   if (g.mode === "return") return "Returning to Ace…";
   if (g.mode === "reload") return "Reloading…";
   if (g.mode === "frozen")
     return !g.remaining || g.level.n === 3
       ? act + " toward Ace for a Snap."
       : act + " to turn. " + bend + " to resume for free.";
-  if (!g.remaining) return "Bring it home. Catch the bullet or " + recall + ".";
+  if (!g.remaining && !g.practice)
+    return "Bring it home. Catch the bullet or " + recall + ".";
   if (g.mode === "flight" && !g.charges)
     return "Out of Bends. Catch a bounce or " + recall + ".";
   if (g.mode === "flight") return bend + " to freeze and aim again.";
   const n = g.level.n;
-  if (g.practice)
-    return "Choose a tool to place objects. Select Play to shoot.";
+
+  if (g.practice) return "Choose an object to place it.";
   if (n <= 6)
     return [
       act + " at Dot. Recover your bullet with Recall.",

@@ -21,7 +21,7 @@ export type Kind = (typeof enemies)[number];
 export const intro = [1, 5, 6, 16, 22, 31, 36, 50];
 export const tips = [
   "Strike a Dot from any angle. The bullet keeps flying.",
-  "Lead Dash along the dotted patrol route.",
+  "Lead Dash along the marked patrol route.",
   "Brick deflects front hits. Bounce behind the shield.",
   "Hit both linked Twins within four seconds of game time.",
   "Flip sends the first hit straight back. Strike again.",
